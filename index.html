@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free ATS Resume Score Checker — Check Your Resume in 10 Seconds</title>
+<meta name="description" content="Free ATS resume checker. Paste your resume and job description, get an instant score, missing keywords and simple fixes. No signup, your data stays in your browser.">
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f6f8fb;color:#16233a}
+header{background:#0f2040;color:#fff;padding:28px 16px;text-align:center}
+header h1{margin:0 0 8px;font-size:28px}header p{margin:0;color:#c7d4ea}
+main{max-width:900px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+textarea{width:100%;min-height:150px;border:1px solid #ccd6e4;border-radius:10px;padding:12px;font-size:15px}
+button{background:#16a34a;color:#fff;border:0;border-radius:10px;padding:14px 22px;font-size:17px;cursor:pointer;width:100%}
+.score{font-size:54px;font-weight:800;text-align:center}
+.bar{height:16px;background:#e5eaf2;border-radius:8px;overflow:hidden}.bar div{height:100%;background:#16a34a}
+.chip{display:inline-block;background:#fee2e2;color:#991b1b;border-radius:999px;padding:4px 10px;margin:3px;font-size:14px}
+.ok{background:#dcfce7;color:#166534}
+li{margin:6px 0}.small{color:#5b6b82;font-size:14px}
+footer{text-align:center;color:#5b6b82;padding:24px;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<h1>Free ATS Resume Score Checker</h1>
+<p>Paste your resume, get your score and missing keywords in 10 seconds. No signup.</p>
+</header>
+<main>
+<div class="card">
+<h2>1. Paste your resume text</h2>
+<textarea id="resume" placeholder="Copy your resume text and paste here..."></textarea>
+<h2>2. Paste the job description (optional, better score)</h2>
+<textarea id="jd" placeholder="Paste the job description here..."></textarea>
+<p><button onclick="check()">Check My Resume Score</button></p>
+<p class="small">Your text never leaves your phone/computer. Checking happens in your browser only.</p>
+</div>
+<div class="card" id="result" style="display:none">
+<div class="score" id="scoreNum">0/100</div>
+<div class="bar"><div id="scoreBar" style="width:0%"></div></div>
+<h3>Missing keywords from the job</h3>
+<div id="missing"></div>
+<h3>What to fix</h3>
+<ul id="fixes"></ul>
+<h3>Good things found</h3>
+<div id="good"></div>
+</div>
+<div class="card">
+<h2>What is an ATS score?</h2>
+<p>Most companies first scan resumes with software called an ATS (Applicant Tracking System). It looks for keywords from the job description, clear section headings, contact details and simple formatting. A low score means your resume may be rejected before a human sees it.</p>
+<h2>How to improve your score</h2>
+<ul>
+<li>Add the missing keywords naturally in your skills and project lines</li>
+<li>Use clear headings: Summary, Skills, Experience, Projects, Education</li>
+<li>Add email, phone, LinkedIn and GitHub links</li>
+<li>Write numbers: accuracy, users, time saved, marks</li>
+<li>Keep it to 1 page for freshers</li>
+</ul>
+</div>
+</main>
+<footer>Made by Shanyam Kumar · Free tool for students and job seekers</footer>
+<script>
+const STOP=new Set("the and for with you your are will this that from have has our job work team years experience required skills ability strong good using use used including etc per day".split(" "));
+function words(t){return (t.toLowerCase().match(/[a-z][a-z+#.]{2,}/g)||[]).filter(w=>!STOP.has(w))}
+function check(){
+ const r=document.getElementById('resume').value, j=document.getElementById('jd').value;
+ if(r.trim().length<50){alert('Please paste your full resume text first.');return}
+ const rl=r.toLowerCase(); let score=0; const fixes=[],good=[];
+ const sections=['summary','skills','experience','project','education'];
+ sections.forEach(s=>{if(rl.includes(s)){score+=6;good.push(s)}else fixes.push('Add a clear "'+s+'" heading')});
+ if(/@/.test(r)){score+=8;good.push('email')}else fixes.push('Add your email address');
+ if(/(\+?\d[\d\s-]{8,}\d)/.test(r)){score+=7;good.push('phone')}else fixes.push('Add your phone number');
+ if(rl.includes('linkedin')){score+=5;good.push('LinkedIn')}else fixes.push('Add your LinkedIn link');
+ if(rl.includes('github')){score+=5;good.push('GitHub')}else fixes.push('Add your GitHub link');
+ const wc=r.split(/\s+/).length;
+ if(wc>=250&&wc<=700){score+=10;good.push('good length')}else fixes.push(wc<250?'Resume looks too short — add project details':'Resume looks long — freshers should keep 1 page');
+ if(/\d+%|\d+\+|rs\.|₹/i.test(r)){score+=10;good.push('numbers/results')}else fixes.push('Add numbers: accuracy %, users, marks, time saved');
+ let missing=[];
+ if(j.trim().length>50){
+   const freq={}; words(j).forEach(w=>freq[w]=(freq[w]||0)+1);
+   const top=Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,25);
+   const rset=new Set(words(r));
+   const hit=top.filter(w=>rset.has(w)); missing=top.filter(w=>!rset.has(w)).slice(0,12);
+   score+=Math.round(25*hit.length/Math.max(top.length,1));
+   if(missing.length)fixes.push('Add missing keywords naturally — do not just list them');
+ } else {score+=12;fixes.push('Paste the job description for a true keyword score')}
+ score=Math.min(100,score);
+ document.getElementById('result').style.display='block';
+ document.getElementById('scoreNum').textContent=score+'/100';
+ document.getElementById('scoreBar').style.width=score+'%';
+ document.getElementById('scoreBar').style.background=score>=70?'#16a34a':score>=45?'#f59e0b':'#dc2626';
+ document.getElementById('missing').innerHTML=missing.length?missing.map(m=>'<span class="chip">'+m+'</span>').join(''):'<span class="chip ok">No major keywords missing</span>';
+ document.getElementById('fixes').innerHTML=fixes.map(f=>'<li>'+f+'</li>').join('')||'<li>Looks good. Tailor it for each job.</li>';
+ document.getElementById('good').innerHTML=good.map(g=>'<span class="chip ok">'+g+'</span>').join('');
+ document.getElementById('result').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>
